@@ -5,8 +5,9 @@
 These counters cover the health-monitoring surface for L1 (see LM-291):
 
 - ``lmcache_mp.l1_allocation_failure`` — L1 memory allocation failures (OOM)
-  during reserve_write. Tagged by ``during`` (``l1_store`` vs ``l2_prefetch``)
-  to distinguish user-initiated stores from prefetch-triggered allocations.
+  during reserve_write. Tagged by ``during`` (``l1_store`` vs ``p2p_store``)
+  to distinguish user-initiated stores from P2P pushes. L2 prefetch
+  out-of-memory is counted by ``lmcache_mp.l2_prefetch_failure`` instead.
 - ``lmcache_mp.l1_read_failure`` — L1 reserve_read failures. This is an
   anomaly counter, not a cache-miss counter: in MP mode ``reserve_read`` is
   only called after a successful lookup, so any failure here indicates a
@@ -41,7 +42,7 @@ class L1FailureMetricsSubscriber(EventSubscriber):
             "lmcache_mp.l1_allocation_failure",
             description=(
                 "Count of L1 memory allocation failures (OOM) during "
-                "reserve_write. Tagged by ``during`` = l1_store | l2_prefetch "
+                "reserve_write. Tagged by ``during`` = l1_store | p2p_store "
                 "and ``model_name``."
             ),
             unit="chunks",

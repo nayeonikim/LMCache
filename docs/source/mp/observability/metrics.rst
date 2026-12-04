@@ -233,9 +233,10 @@ Prometheus ``/metrics`` endpoint.
    * - ``lmcache_mp.l1_allocation_failure``
      - Counter
      - L1 memory allocation failures (OOM) during ``reserve_write``.
-       Tagged by ``during`` ∈ {``l1_store``, ``l2_prefetch``} to
-       distinguish user-initiated stores from prefetch-triggered
-       allocations, plus ``model_name``.
+       Tagged by ``during`` ∈ {``l1_store``, ``p2p_store``} to
+       distinguish user-initiated stores from P2P pushes, plus
+       ``model_name``. L2 prefetch out-of-memory is counted in
+       ``lmcache_mp.l2_prefetch_failure`` with ``reason=l1_oom``.
    * - ``lmcache_mp.l1_read_failure``
      - Counter
      - L1 ``reserve_read`` failures. Tagged by ``during`` ∈
@@ -248,10 +249,12 @@ Prometheus ``/metrics`` endpoint.
    * - ``lmcache_mp.l2_prefetch_failure``
      - Counter
      - Chunks that L2 reported present at lookup but failed to land in L1.
-       Tagged by ``reason`` ∈ {``l1_oom``, ``not_found``} plus
-       ``model_name``. ``l1_oom`` means L1 had no room to receive the
-       prefetched object; ``not_found`` means the adapter returned no
-       data despite a positive lookup (e.g. concurrent delete).
+       Tagged by ``reason`` ∈ {``l1_oom``, ``l1_contended``,
+       ``not_found``} plus ``model_name``. ``l1_oom`` means L1 had no room
+       to receive the prefetched object; ``l1_contended`` means the key is
+       resident in an L1 the request may not read; ``not_found`` means
+       the adapter returned no data despite a positive lookup (e.g.
+       concurrent delete).
 
 A ``reason=serde_failure`` value will be added to ``l2_prefetch_failure``
 as an additive, non-breaking extension once L2 adapters distinguish

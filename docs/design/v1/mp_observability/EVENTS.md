@@ -46,7 +46,7 @@ counter increments.
 
 | EventType | Metadata keys | Types | Vocabulary |
 |---|---|---|---|
-| `L1_ALLOCATION_FAILED` | `during`, `keys` | `str`, `list[ObjectKey]` | `during` ∈ {`l1_store`, `l2_prefetch`} |
+| `L1_ALLOCATION_FAILED` | `during`, `keys` | `str`, `list[ObjectKey]` | `during` ∈ {`l1_store`, `p2p_store`} |
 | `L1_READ_FAILED` | `during`, `reason`, `keys` | `str`, `str`, `list[ObjectKey]` | `during` ∈ {`l2_store`, `l1_retrieve`}; `reason` ∈ {`not_found`, `write_locked`} |
 
 `L1_READ_FAILED` is a **post-lookup anomaly** event, not a cache-miss
@@ -56,9 +56,11 @@ counter should stay near zero in healthy operation.
 
 Producers:
 - `L1_ALLOCATION_FAILED(during=l1_store)` — `StorageManager.reserve_write`, on `L1Error.OUT_OF_MEMORY`.
-- `L1_ALLOCATION_FAILED(during=l2_prefetch)` — `PrefetchController._transition_to_load_phase`, on `L1Error.OUT_OF_MEMORY` from L1 reservation.
+- `L1_ALLOCATION_FAILED(during=p2p_store)` — `P2PController.p2p_reserve_write`, on `L1Error.OUT_OF_MEMORY` while reserving L1 buffers for a peer to write into.
 - `L1_READ_FAILED(during=l1_retrieve)` — `StorageManager.read_prefetched_results` (`unsafe_read` failure). `not_found` = `KEY_NOT_EXIST`, `write_locked` = `KEY_NOT_READABLE` (read lock lost).
 - `L1_READ_FAILED(during=l2_store)` — `StoreController._process_new_keys` (`reserve_read` failure on keys that just finished L1 write). `not_found` = `KEY_NOT_EXIST`, `write_locked` = `KEY_NOT_READABLE`.
+
+L2 prefetch reports its L1 out-of-memory as `L2_PREFETCH_FAILED(reason=l1_oom)`, not as `L1_ALLOCATION_FAILED`.
 
 ---
 
